@@ -14,9 +14,9 @@ cohérents entre eux et testables avant de passer à la suivante.
 | # | Étape | Contenu | Statut |
 |---|-------|---------|--------|
 | 1 | Structure du classeur | Feuilles, tableaux structurés, identifiants uniques, journal, paramètres | ✅ Livrée |
-| 2 | Sécurité & connexion | `modSecurite`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | À venir |
-| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | À venir |
-| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | À venir |
+| 2 | Sécurité & connexion | `modSecurite`, `modConnexion`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | ✅ Livrée |
+| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | ✅ Livrée |
+| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | ✅ Livrée |
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
@@ -39,6 +39,51 @@ cohérents entre eux et testables avant de passer à la suivante.
   - `Journaliser` : journalisation des opérations sensibles ;
   - `ValeurParam` / `DefinirParam` : paramètres de l'entreprise ;
   - hachage de mots de passe, validations, protection de feuilles.
+
+## Contenu de l'Étape 2 (livrée)
+
+- `src/modSecurite.bas` — sessions (`EstConnecte`, `UtilisateurCourant`,
+  `RoleCourant`), connexion avec blocage après 3 échecs, permissions par rôle
+  (`VerifierPermission` : l'ADMINISTRATEUR a accès à tout, le CAISSIER aux
+  modules Ventes/Caisse/Dépenses/Clients/Stocks/Rapports), changement de mot de
+  passe, gestion des comptes (créer, désactiver, réactiver, réinitialiser).
+- `src/modConnexion.bas` — `DemarrerApplication` (point d'entrée unique),
+  `OuvrirModule` avec contrôle de permission, `Deconnecter`, `QuitterApplication`,
+  `InstallerBoutonAccueil` (bouton SE CONNECTER sur la feuille ACCUEIL).
+- `docs/INSTALLATION_ETAPE2.md` — création guidée de `frmConnexion` et
+  `frmMenuPrincipal` (contrôles nommés + code à coller), démarrage automatique
+  via `Workbook_Open`, et 9 tests de validation.
+
+## Contenu de l'Étape 3 (livrée)
+
+- `src/modProduits.bas` — création (code `PRD0001` généré, désignation unique
+  parmi les produits actifs, prix de vente ≥ prix d'achat), modification,
+  désactivation (refusée s'il reste du stock) et réactivation.
+- `src/modStocks.bas` — source de vérité du stock (`tStocks`) + historisation
+  obligatoire (`tMouvementsStock`, avec stock avant/après) : `EntrerStock`,
+  `SortirStock` (refuse toute sortie supérieure au disponible — règle 10),
+  `AjusterStock` (motif obligatoire), `RetourClientStock`, alertes de seuil et
+  de rupture (`CompterAlertes`, `CompterRuptures`, `ListerStock`).
+- `src/modConnexion.bas` (maj) — les boutons Produits et Stocks du menu
+  principal ouvrent désormais les formulaires.
+- `docs/INSTALLATION_ETAPE3.md` — création guidée de `frmProduits` (recherche,
+  liste 8 colonnes, fiche détaillée) et `frmStocks` (état du stock, mouvements
+  du produit sélectionné, 4 types de mouvements), 13 tests de validation.
+
+## Contenu de l'Étape 4 (livrée)
+
+- `src/modClients.bas` — création (`CLI0001`…), modification, désactivation
+  (refusée si dette en cours) et réactivation ; anti-doublon nom + téléphone ;
+  `DetteClient` (somme des `MontantRestant` des ventes non annulées) ;
+  `HistoriqueVentesClient` (numéro, date, total, payé, restant, statut).
+- `src/modFournisseurs.bas` — miroir fournisseurs (`FRS0001`…) :
+  `DetteFournisseur` (somme des `MontantRestant` des achats non annulés) et
+  `HistoriqueAchatsFournisseur`.
+- `src/modConnexion.bas` (maj) — les boutons Clients (admin + caissier) et
+  Fournisseurs (admin) du menu ouvrent les formulaires.
+- `docs/INSTALLATION_ETAPE4.md` — création guidée de `frmClients` et
+  `frmFournisseurs` (fiche, recherche, historique, dette), 14 tests de
+  validation dont la vérification des dettes avec une vente de test.
 
 ## Architecture
 
