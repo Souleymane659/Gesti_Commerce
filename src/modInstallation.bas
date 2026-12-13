@@ -40,13 +40,15 @@ Public Sub InstallerApplication()
     InitialiserParametres
     CreerAdministrateurParDefaut
     MettreEnFormeAccueil
+    MasquerFeuillesTechniques
+    ProtegerFeuillesDonnees
 
     Application.ScreenUpdating = True
     ThisWorkbook.Save
 
     MsgBox "Installation terminee avec succes." & vbCrLf & vbCrLf & _
-        "Feuilles creees : 17" & vbCrLf & _
-        "Tableaux structures : 15" & vbCrLf & _
+        "Feuilles creees : 19" & vbCrLf & _
+        "Tableaux structures : 17" & vbCrLf & _
         "Compte administrateur par defaut : admin / admin123" & vbCrLf & _
         "(a changer des la premiere connexion - Etape 2).", _
         vbInformation, "Installation - Gestion Commerciale"
@@ -65,8 +67,9 @@ End Sub
 Private Function NomsFeuilles() As Variant
     NomsFeuilles = Array("ACCUEIL", "DASHBOARD", "PRODUITS", "CLIENTS", _
         "FOURNISSEURS", "ACHATS", "DETAILS_ACHATS", "VENTES", "DETAILS_VENTES", _
-        "STOCKS", "MOUVEMENTS_STOCK", "CAISSE", "DEPENSES", "PAIEMENTS", _
-        "UTILISATEURS", "PARAMETRES", "JOURNAL_ACTIVITES")
+        "STOCKS", "MOUVEMENTS_STOCK", "INVENTAIRES", "DETAILS_INVENTAIRES", _
+        "CAISSE", "DEPENSES", "PAIEMENTS", "UTILISATEURS", "PARAMETRES", _
+        "JOURNAL_ACTIVITES")
 End Function
 
 Private Sub CreationFeuilles()
@@ -101,38 +104,63 @@ End Sub
 ' =============================================================================
 ' Definitions : NomFeuille | NomTable | En-tetes separes par ";"
 ' La premiere colonne est toujours "ID" (cle primaire numerique unique).
+' Ecrit sous forme de tableau 2D (une ligne par table) : une instruction VBA
+' ne supporte pas plus de 24 caracteres de continuation de ligne "_".
 Private Function DefinitionsTables() As Variant
-    DefinitionsTables = Array( _
-        Array("PRODUITS", "tProduits", _
-            "ID;CodeProduit;Designation;Categorie;Unite;PrixAchat;PrixVente;SeuilAlerte;Actif;DateCreation;DateModification"), _
-        Array("CLIENTS", "tClients", _
-            "ID;CodeClient;Nom;Telephone;Adresse;Email;Actif;DateCreation;DateModification"), _
-        Array("FOURNISSEURS", "tFournisseurs", _
-            "ID;CodeFournisseur;Nom;Telephone;Adresse;Email;Actif;DateCreation;DateModification"), _
-        Array("ACHATS", "tAchats", _
-            "ID;NumeroAchat;DateAchat;CodeFournisseur;MontantTotal;MontantPaye;MontantRestant;Statut;Observations;CodeUtilisateur"), _
-        Array("DETAILS_ACHATS", "tDetailsAchats", _
-            "ID;NumeroAchat;CodeProduit;Designation;Quantite;PrixUnitaire;MontantTotal"), _
-        Array("VENTES", "tVentes", _
-            "ID;NumeroVente;DateVente;CodeClient;MontantBrut;Remise;MontantTotal;MontantPaye;MontantRestant;ModePaiement;Statut;CodeUtilisateur"), _
-        Array("DETAILS_VENTES", "tDetailsVentes", _
-            "ID;NumeroVente;CodeProduit;Designation;Quantite;PrixUnitaire;Remise;MontantTotal;CoutAchatUnitaire;Benefice"), _
-        Array("STOCKS", "tStocks", _
-            "ID;CodeProduit;QuantiteDisponible;DerniereMAJ"), _
-        Array("MOUVEMENTS_STOCK", "tMouvementsStock", _
-            "ID;DateMouvement;TypeMouvement;CodeProduit;Quantite;StockAvant;StockApres;Origine;Reference;Observations;CodeUtilisateur"), _
-        Array("CAISSE", "tCaisse", _
-            "ID;DateOperation;TypeOperation;Categorie;ModePaiement;Reference;Montant;Description;CodeUtilisateur"), _
-        Array("DEPENSES", "tDepenses", _
-            "ID;DateDepense;Categorie;Description;Montant;ModePaiement;ReferenceCaisse;CodeUtilisateur"), _
-        Array("PAIEMENTS", "tPaiements", _
-            "ID;DatePaiement;TypePaiement;CodeTiers;Reference;Montant;ModePaiement;Observations;CodeUtilisateur"), _
-        Array("UTILISATEURS", "tUtilisateurs", _
-            "ID;NomUtilisateur;MotDePasse;Role;Actif;DateCreation;DerniereConnexion"), _
-        Array("PARAMETRES", "tParametres", _
-            "Cle;Valeur;Description"), _
-        Array("JOURNAL_ACTIVITES", "tJournal", _
-            "ID;DateHeure;CodeUtilisateur;Module;Action;Details"))
+    Dim d(1 To 17, 1 To 3) As String
+
+    d(1, 1) = "PRODUITS": d(1, 2) = "tProduits"
+    d(1, 3) = "ID;CodeProduit;Designation;Categorie;Unite;PrixAchat;PrixVente;SeuilAlerte;Actif;DateCreation;DateModification"
+
+    d(2, 1) = "CLIENTS": d(2, 2) = "tClients"
+    d(2, 3) = "ID;CodeClient;Nom;Telephone;Adresse;Email;Actif;DateCreation;DateModification"
+
+    d(3, 1) = "FOURNISSEURS": d(3, 2) = "tFournisseurs"
+    d(3, 3) = "ID;CodeFournisseur;Nom;Telephone;Adresse;Email;Actif;DateCreation;DateModification"
+
+    d(4, 1) = "ACHATS": d(4, 2) = "tAchats"
+    d(4, 3) = "ID;NumeroAchat;DateAchat;CodeFournisseur;MontantTotal;MontantPaye;MontantRestant;Statut;Observations;CodeUtilisateur"
+
+    d(5, 1) = "DETAILS_ACHATS": d(5, 2) = "tDetailsAchats"
+    d(5, 3) = "ID;NumeroAchat;CodeProduit;Designation;Quantite;PrixUnitaire;MontantTotal"
+
+    d(6, 1) = "VENTES": d(6, 2) = "tVentes"
+    d(6, 3) = "ID;NumeroVente;DateVente;CodeClient;MontantBrut;Remise;MontantTotal;MontantPaye;MontantRestant;ModePaiement;Statut;CodeUtilisateur"
+
+    d(7, 1) = "DETAILS_VENTES": d(7, 2) = "tDetailsVentes"
+    d(7, 3) = "ID;NumeroVente;CodeProduit;Designation;Quantite;PrixUnitaire;Remise;MontantTotal;CoutAchatUnitaire;Benefice"
+
+    d(8, 1) = "STOCKS": d(8, 2) = "tStocks"
+    d(8, 3) = "ID;CodeProduit;QuantiteDisponible;DerniereMAJ"
+
+    d(9, 1) = "MOUVEMENTS_STOCK": d(9, 2) = "tMouvementsStock"
+    d(9, 3) = "ID;DateMouvement;TypeMouvement;CodeProduit;Quantite;StockAvant;StockApres;Origine;Reference;Observations;CodeUtilisateur"
+
+    d(10, 1) = "INVENTAIRES": d(10, 2) = "tInventaires"
+    d(10, 3) = "ID;NumeroInventaire;DateInventaire;Statut;NombreLignes;NombreComptes;NombreEcarts;ValeurEcarts;Observations;SaisiPar;ValidePar;DateValidation;DateCreation;DateModification"
+
+    d(11, 1) = "DETAILS_INVENTAIRES": d(11, 2) = "tInventaireLignes"
+    d(11, 3) = "ID;NumeroInventaire;CodeProduit;Designation;StockTheorique;StockCompte;Ecart;PrixAchat;ValeurEcart"
+
+    d(12, 1) = "CAISSE": d(12, 2) = "tCaisse"
+    d(12, 3) = "ID;DateOperation;TypeOperation;Categorie;ModePaiement;Reference;Montant;Description;CodeUtilisateur"
+
+    d(13, 1) = "DEPENSES": d(13, 2) = "tDepenses"
+    d(13, 3) = "ID;DateDepense;Categorie;Description;Montant;ModePaiement;ReferenceCaisse;CodeUtilisateur"
+
+    d(14, 1) = "PAIEMENTS": d(14, 2) = "tPaiements"
+    d(14, 3) = "ID;DatePaiement;TypePaiement;CodeTiers;Reference;Montant;ModePaiement;Observations;CodeUtilisateur"
+
+    d(15, 1) = "UTILISATEURS": d(15, 2) = "tUtilisateurs"
+    d(15, 3) = "ID;NomUtilisateur;MotDePasse;Role;Actif;DateCreation;DerniereConnexion"
+
+    d(16, 1) = "PARAMETRES": d(16, 2) = "tParametres"
+    d(16, 3) = "Cle;Valeur;Description"
+
+    d(17, 1) = "JOURNAL_ACTIVITES": d(17, 2) = "tJournal"
+    d(17, 3) = "ID;DateHeure;CodeUtilisateur;Module;Action;Details"
+
+    DefinitionsTables = d
 End Function
 
 Private Sub CreationTables()
@@ -142,25 +170,25 @@ Private Sub CreationTables()
 
     defs = DefinitionsTables()
 
-    For i = LBound(defs) To UBound(defs)
-        Set f = ThisWorkbook.Worksheets(CStr(defs(i)(0)))
-        entetes = Split(CStr(defs(i)(2)), ";")
+    For i = LBound(defs, 1) To UBound(defs, 1)
+        Set f = ThisWorkbook.Worksheets(CStr(defs(i, 1)))
+        entetes = Split(CStr(defs(i, 3)), ";")
         nCols = UBound(entetes) - LBound(entetes) + 1
 
         Set lo = Nothing
         On Error Resume Next
-        Set lo = f.ListObjects(CStr(defs(i)(1)))
+        Set lo = f.ListObjects(CStr(defs(i, 2)))
         On Error GoTo 0
 
         If lo Is Nothing Then
             If f.ListObjects.Count > 0 Then
                 ' Un ancien tableau existe sous un autre nom : on le reprend
                 Set lo = f.ListObjects(1)
-                lo.Name = CStr(defs(i)(1))
+                lo.Name = CStr(defs(i, 2))
             Else
                 Set lo = f.ListObjects.Add(xlSrcRange, _
                     f.Range("A1").Resize(1, nCols), , xlYes)
-                lo.Name = CStr(defs(i)(1))
+                lo.Name = CStr(defs(i, 2))
             End If
         End If
 

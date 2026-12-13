@@ -2,7 +2,7 @@
 
 ## 1. Feuilles et tableaux structurés
 
-17 feuilles, 15 tableaux structurés (ListObjects). La première colonne de chaque
+19 feuilles, 17 tableaux structurés (ListObjects). La première colonne de chaque
 table est `ID` : clé primaire numérique unique (`ProchainID`).
 
 | Feuille | Table | Colonnes | Rôle |
@@ -18,6 +18,8 @@ table est `ID` : clé primaire numérique unique (`ProchainID`).
 | DETAILS_VENTES | `tDetailsVentes` | ID, NumeroVente, CodeProduit, Designation, Quantite, PrixUnitaire, Remise, MontantTotal, CoutAchatUnitaire, Benefice | Lignes de ventes + bénéfice au coût réel (règle 9) |
 | STOCKS | `tStocks` | ID, CodeProduit, QuantiteDisponible, DerniereMAJ | État du stock (source de vérité des quantités) |
 | MOUVEMENTS_STOCK | `tMouvementsStock` | ID, DateMouvement, TypeMouvement, CodeProduit, Quantite, StockAvant, StockApres, Origine, Reference, Observations, CodeUtilisateur | Historique obligatoire de tout mouvement (règle 7) |
+| INVENTAIRES | `tInventaires` | ID, NumeroInventaire, DateInventaire, Statut, NombreLignes, NombreComptes, NombreEcarts, ValeurEcarts, Observations, SaisiPar, ValidePar, DateValidation, DateCreation, DateModification | En-têtes d'inventaires physiques (étape 10) |
+| DETAILS_INVENTAIRES | `tInventaireLignes` | ID, NumeroInventaire, CodeProduit, Designation, StockTheorique, StockCompte, Ecart, PrixAchat, ValeurEcart | Lignes de comptage et écarts valorisés |
 | CAISSE | `tCaisse` | ID, DateOperation, TypeOperation, Categorie, ModePaiement, Reference, Montant, Description, CodeUtilisateur | Journal financier (règle 8) |
 | DEPENSES | `tDepenses` | ID, DateDepense, Categorie, Description, Montant, ModePaiement, ReferenceCaisse, CodeUtilisateur | Dépenses |
 | PAIEMENTS | `tPaiements` | ID, DatePaiement, TypePaiement, CodeTiers, Reference, Montant, ModePaiement, Observations, CodeUtilisateur | Règlements clients (TypePaiement=CLIENT) et fournisseurs (TypePaiement=FOURNISSEUR) |
@@ -32,7 +34,8 @@ table est `ID` : clé primaire numérique unique (`ProchainID`).
 - `tDetailsAchats.NumeroAchat` → `tAchats.NumeroAchat` ; `tDetailsAchats.CodeProduit` → `tProduits.CodeProduit`
 - `tDetailsVentes.NumeroVente` → `tVentes.NumeroVente` ; `tDetailsVentes.CodeProduit` → `tProduits.CodeProduit`
 - `tStocks.CodeProduit` → `tProduits.CodeProduit` (1 pour 1)
-- `tMouvementsStock.Reference` → `tVentes.NumeroVente` / `tAchats.NumeroAchat` / ajustement
+- `tMouvementsStock.Reference` → `tVentes.NumeroVente` / `tAchats.NumeroAchat` / ajustement / `tInventaires.NumeroInventaire`
+- `tInventaireLignes.NumeroInventaire` → `tInventaires.NumeroInventaire` ; `tInventaireLignes.CodeProduit` → `tProduits.CodeProduit`
 - `tCaisse.Reference` → document d'origine (vente, achat, dépense, règlement)
 - `tPaiements.Reference` → `tVentes.NumeroVente` (client) ou `tAchats.NumeroAchat` (fournisseur)
 - Toutes les tables de transactions portent `CodeUtilisateur` → `tUtilisateurs.NomUtilisateur`
@@ -41,6 +44,7 @@ table est `ID` : clé primaire numérique unique (`ProchainID`).
 
 - `TypeMouvement` : `ENTREE`, `SORTIE`, `AJUSTEMENT`, `RETOUR_CLIENT`, `RETOUR_FOURNISSEUR`
 - `Statut` (ventes/achats) : `VALIDEE`, `PAYEE`, `PARTIELLE`, `ANNULEE`
+- `Statut` (inventaires) : `EN_COURS`, `VALIDEE`, `ANNULEE`
 - `TypeOperation` (caisse) : `ENCAISSEMENT`, `DECAISSEMENT`, `OUVERTURE`, `CLOTURE`
 - `ModePaiement` : `ESPECES`, `ORANGE_MONEY`, `MOOV_MONEY`, `WAVE`, `VIREMENT`, `CARTE`
 - `Role` : `ADMINISTRATEUR`, `CAISSIER`
