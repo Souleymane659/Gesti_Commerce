@@ -16,7 +16,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 1 | Structure du classeur | Feuilles, tableaux structurés, identifiants uniques, journal, paramètres | ✅ Livrée |
 | 2 | Sécurité & connexion | `modSecurite`, `modConnexion`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | ✅ Livrée |
 | 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | ✅ Livrée |
-| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | À venir |
+| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | ✅ Livrée |
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
@@ -69,6 +69,21 @@ cohérents entre eux et testables avant de passer à la suivante.
 - `docs/INSTALLATION_ETAPE3.md` — création guidée de `frmProduits` (recherche,
   liste 8 colonnes, fiche détaillée) et `frmStocks` (état du stock, mouvements
   du produit sélectionné, 4 types de mouvements), 13 tests de validation.
+
+## Contenu de l'Étape 4 (livrée)
+
+- `src/modClients.bas` — création (`CLI0001`…), modification, désactivation
+  (refusée si dette en cours) et réactivation ; anti-doublon nom + téléphone ;
+  `DetteClient` (somme des `MontantRestant` des ventes non annulées) ;
+  `HistoriqueVentesClient` (numéro, date, total, payé, restant, statut).
+- `src/modFournisseurs.bas` — miroir fournisseurs (`FRS0001`…) :
+  `DetteFournisseur` (somme des `MontantRestant` des achats non annulés) et
+  `HistoriqueAchatsFournisseur`.
+- `src/modConnexion.bas` (maj) — les boutons Clients (admin + caissier) et
+  Fournisseurs (admin) du menu ouvrent les formulaires.
+- `docs/INSTALLATION_ETAPE4.md` — création guidée de `frmClients` et
+  `frmFournisseurs` (fiche, recherche, historique, dette), 14 tests de
+  validation dont la vérification des dettes avec une vente de test.
 
 ## Architecture
 
