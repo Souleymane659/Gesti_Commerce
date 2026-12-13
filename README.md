@@ -14,7 +14,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 | # | Étape | Contenu | Statut |
 |---|-------|---------|--------|
 | 1 | Structure du classeur | Feuilles, tableaux structurés, identifiants uniques, journal, paramètres | ✅ Livrée |
-| 2 | Sécurité & connexion | `modSecurite`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | À venir |
+| 2 | Sécurité & connexion | `modSecurite`, `modConnexion`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | ✅ Livrée |
 | 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | À venir |
 | 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | À venir |
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
@@ -39,6 +39,20 @@ cohérents entre eux et testables avant de passer à la suivante.
   - `Journaliser` : journalisation des opérations sensibles ;
   - `ValeurParam` / `DefinirParam` : paramètres de l'entreprise ;
   - hachage de mots de passe, validations, protection de feuilles.
+
+## Contenu de l'Étape 2 (livrée)
+
+- `src/modSecurite.bas` — sessions (`EstConnecte`, `UtilisateurCourant`,
+  `RoleCourant`), connexion avec blocage après 3 échecs, permissions par rôle
+  (`VerifierPermission` : l'ADMINISTRATEUR a accès à tout, le CAISSIER aux
+  modules Ventes/Caisse/Dépenses/Clients/Stocks/Rapports), changement de mot de
+  passe, gestion des comptes (créer, désactiver, réactiver, réinitialiser).
+- `src/modConnexion.bas` — `DemarrerApplication` (point d'entrée unique),
+  `OuvrirModule` avec contrôle de permission, `Deconnecter`, `QuitterApplication`,
+  `InstallerBoutonAccueil` (bouton SE CONNECTER sur la feuille ACCUEIL).
+- `docs/INSTALLATION_ETAPE2.md` — création guidée de `frmConnexion` et
+  `frmMenuPrincipal` (contrôles nommés + code à coller), démarrage automatique
+  via `Workbook_Open`, et 9 tests de validation.
 
 ## Architecture
 
