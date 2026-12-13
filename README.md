@@ -18,7 +18,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | ✅ Livrée |
 | 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | ✅ Livrée |
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | ✅ Livrée |
-| 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
+| 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | ✅ Livrée |
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
 | 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | À venir |
 | 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | À venir |
@@ -99,6 +99,22 @@ cohérents entre eux et testables avant de passer à la suivante.
 - `src/modConnexion.bas` (maj) — le bouton Achats (admin) ouvre `frmAchats`.
 - `docs/INSTALLATION_ETAPE5.md` — création guidée de `frmAchats` (panier avec
   cumul des quantités, PU prérempli, historique, règlement, annulation), 12 tests.
+
+## Contenu de l'Étape 6 (livrée)
+
+- `src/modVentes.bas` — ventes multi-produits (`VTE-2025-0001`), client
+  identifié ou vente comptant, remises par ligne, stock vérifié **avant toute
+  écriture** puis déduit via `modStocks.SortirStock` (règles 1 et 10),
+  `CoutAchatUnitaire` figé au moment de la vente et `Benefice` par ligne
+  (règle 9), paiements totaux/partiels et crédits clients (règle 4) écrits dans
+  `tPaiements` + `tCaisse` en ENCAISSEMENT (règles 5 et 8), `ReglerVente`
+  réutilisable par la caisse (étape 7), `AnnulerVente` par contrepassation
+  (stock rétabli — règle 3), `Facture` imprimable, `BeneficeVente`.
+- `src/modConnexion.bas` (maj) — le bouton Ventes (admin + caissier) ouvre
+  `frmVentes`.
+- `docs/INSTALLATION_ETAPE6.md` — création guidée de `frmVentes` (panier avec
+  remise par ligne, prix de vente prérempli, historique, règlement, facture,
+  annulation), 11 tests.
 
 ## Architecture
 
