@@ -70,8 +70,10 @@ Public Sub OuvrirModule(ByVal nomModule As String)
             frmAchats.Show
         Case "VENTES"
             frmVentes.Show
-        Case "CAISSE", "DEPENSES"
-            MessageEtape nomModule, 7
+        Case "CAISSE"
+            frmCaisse.Show
+        Case "DEPENSES"
+            frmDepenses.Show
         Case "RAPPORTS"
             MessageEtape nomModule, 8
         Case "PARAMETRES"

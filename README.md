@@ -19,7 +19,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | ✅ Livrée |
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | ✅ Livrée |
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | ✅ Livrée |
-| 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
+| 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | ✅ Livrée |
 | 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | À venir |
 | 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | À venir |
 
@@ -115,6 +115,22 @@ cohérents entre eux et testables avant de passer à la suivante.
 - `docs/INSTALLATION_ETAPE6.md` — création guidée de `frmVentes` (panier avec
   remise par ligne, prix de vente prérempli, historique, règlement, facture,
   annulation), 11 tests.
+
+## Contenu de l'Étape 7 (livrée)
+
+- `src/modCaisse.bas` — `SoldeCaisse` (global ou par mode de paiement),
+  `SoldeJour`, `OuvrirCaisse` (fond de caisse), `CloturerJournee` (résumé en
+  description, Montant 0 pour ne pas fausser le solde), `EnregistrerMouvement`
+  (décaissement refusé au-delà du solde du mode), `ReglerClient` /
+  `ReglerFournisseur` (délèguent à modVentes/modAchats), `HistoriqueOperations`
+  par période et mode.
+- `src/modDepenses.bas` — `EnregistrerDepense` (catégorie obligatoire,
+  référence commune `DEP-…` dans `tDepenses` + `tCaisse`), `TotalDepenses` et
+  `ListerDepenses` par période.
+- `src/modConnexion.bas` (maj) — boutons Caisse et Dépenses (admin + caissier)
+  branchés sur les formulaires.
+- `docs/INSTALLATION_ETAPE7.md` — création guidée de `frmCaisse` et
+  `frmDepenses`, 11 tests de validation.
 
 ## Architecture
 
