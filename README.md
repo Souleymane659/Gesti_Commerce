@@ -20,7 +20,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | ✅ Livrée |
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | ✅ Livrée |
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | ✅ Livrée |
-| 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | À venir |
+| 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | ✅ Livrée |
 | 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | À venir |
 
 ---
@@ -131,6 +131,22 @@ cohérents entre eux et testables avant de passer à la suivante.
   branchés sur les formulaires.
 - `docs/INSTALLATION_ETAPE7.md` — création guidée de `frmCaisse` et
   `frmDepenses`, 11 tests de validation.
+
+## Contenu de l'Étape 8 (livrée)
+
+- `src/modRapports.bas` — indicateurs (`CAJour`, `CAMois`,
+  `AchatsPeriodeMontant`, `BeneficePeriode` au coût réel, `ValeurStock`,
+  `CompterActifs`, dettes totales, `NombreVentes`) ; données de rapports
+  (`VentesPeriode`, `AchatsPeriode`, `BeneficesVentes` avec ligne TOTAL,
+  `DettesClientsRapport`, `DettesFournisseursRapport`,
+  `TransactionsPeriode` fusionnée et triée) ; `GenererFeuilleRapport`
+  (feuille horodatée prête à imprimer/exporter) ; `ActualiserDashboard`
+  (14 indicateurs + graphique CA 7 jours + camembert dépenses par catégorie,
+  données techniques masquées en `AA:AE`).
+- `src/modConnexion.bas` (maj) — Tableau de bord (admin) reconstruit à
+  l'ouverture ; Rapports (admin + caissier) ouvre `frmRapports`.
+- `docs/INSTALLATION_ETAPE8.md` — création guidée de `frmRapports` (9 types,
+  filtre client/fournisseur dynamique), 12 tests.
 
 ## Architecture
 

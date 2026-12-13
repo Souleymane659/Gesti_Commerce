@@ -57,7 +57,8 @@ Public Sub OuvrirModule(ByVal nomModule As String)
 
     Select Case UCase$(nomModule)
         Case "DASHBOARD"
-            MessageEtape nomModule, 8
+            modRapports.ActualiserDashboard
+            ObtenirFeuille("DASHBOARD").Activate
         Case "PRODUITS"
             frmProduits.Show
         Case "STOCKS"
@@ -75,7 +76,7 @@ Public Sub OuvrirModule(ByVal nomModule As String)
         Case "DEPENSES"
             frmDepenses.Show
         Case "RAPPORTS"
-            MessageEtape nomModule, 8
+            frmRapports.Show
         Case "PARAMETRES"
             MessageEtape nomModule, 9
         Case Else
