@@ -63,6 +63,8 @@ Public Sub OuvrirModule(ByVal nomModule As String)
             frmProduits.Show
         Case "STOCKS"
             frmStocks.Show
+        Case "INVENTAIRES"
+            frmInventaire.Show
         Case "CLIENTS"
             frmClients.Show
         Case "FOURNISSEURS"

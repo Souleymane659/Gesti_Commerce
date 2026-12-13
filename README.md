@@ -22,8 +22,9 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | ✅ Livrée |
 | 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | ✅ Livrée |
 | 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | ✅ Livrée |
+| 10 | Inventaire physique | `modInventaire`, `frmInventaire`, comptage, écarts valorisés, régularisation du stock | ✅ Livrée |
 
-**Projet terminé : les 9 étapes sont livrées.** Suivre `docs/INSTALLATION_ETAPE9.md`
+**Projet terminé : les 10 étapes sont livrées.** Suivre `docs/INSTALLATION_ETAPE9.md`
 pour la mise en production (checklist complète) et la procédure de restauration.
 
 ---
@@ -164,6 +165,27 @@ pour la mise en production (checklist complète) et la procédure de restauratio
   sauvegarde, **mode production** (nettoyage des données de test, comptes réels,
   `MODE_DEVELOPPEMENT = False`, verrouillage du projet VBA), 7 tests,
   checklist finale de mise en service et procédure de restauration.
+
+## Contenu de l'Étape 10 (livrée)
+
+- `src/modInventaire.bas` — inventaire physique en 3 temps : `DemarrerInventaire`
+  (fige le stock théorique de tous les produits actifs, un seul EN_COURS à la
+  fois), `CompterProduit` (quantité réellement présente, produit par produit),
+  `ValiderInventaire` (régularise le stock à la quantité comptée via
+  `modStocks.AjusterStock` — chaque écart historisé dans `tMouvementsStock`,
+  règle 7 — et valorise les écarts au prix d'achat) ; `AnnulerInventaire`
+  (avant validation uniquement) ; `InventaireEnCours`, `ListerInventaires`,
+  `LignesInventaire`, `ProgressionInventaire`. Réservé à l'ADMINISTRATEUR.
+- `src/modInstallation.bas` (maj) — feuilles INVENTAIRES / DETAILS_INVENTAIRES
+  et tables `tInventaires` / `tInventaireLignes` (19 feuilles, 17 tables).
+  **Correction** : `MasquerFeuillesTechniques` et `ProtegerFeuillesDonnees` sont
+  désormais réellement appelées — le mode production de l'Étape 9 masquait
+  et protégeait les feuilles seulement après cette correction.
+- `src/modConnexion.bas` (maj) — le bouton Inventaires (admin) ouvre
+  `frmInventaire`.
+- `docs/INSTALLATION_ETAPE10.md` — création guidée de `frmInventaire`
+  (démarrage, comptage, progression, historique, validation avec confirmation),
+  10 tests.
 
 ## Architecture
 

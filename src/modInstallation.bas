@@ -40,13 +40,15 @@ Public Sub InstallerApplication()
     InitialiserParametres
     CreerAdministrateurParDefaut
     MettreEnFormeAccueil
+    MasquerFeuillesTechniques
+    ProtegerFeuillesDonnees
 
     Application.ScreenUpdating = True
     ThisWorkbook.Save
 
     MsgBox "Installation terminee avec succes." & vbCrLf & vbCrLf & _
-        "Feuilles creees : 17" & vbCrLf & _
-        "Tableaux structures : 15" & vbCrLf & _
+        "Feuilles creees : 19" & vbCrLf & _
+        "Tableaux structures : 17" & vbCrLf & _
         "Compte administrateur par defaut : admin / admin123" & vbCrLf & _
         "(a changer des la premiere connexion - Etape 2).", _
         vbInformation, "Installation - Gestion Commerciale"
@@ -65,8 +67,9 @@ End Sub
 Private Function NomsFeuilles() As Variant
     NomsFeuilles = Array("ACCUEIL", "DASHBOARD", "PRODUITS", "CLIENTS", _
         "FOURNISSEURS", "ACHATS", "DETAILS_ACHATS", "VENTES", "DETAILS_VENTES", _
-        "STOCKS", "MOUVEMENTS_STOCK", "CAISSE", "DEPENSES", "PAIEMENTS", _
-        "UTILISATEURS", "PARAMETRES", "JOURNAL_ACTIVITES")
+        "STOCKS", "MOUVEMENTS_STOCK", "INVENTAIRES", "DETAILS_INVENTAIRES", _
+        "CAISSE", "DEPENSES", "PAIEMENTS", "UTILISATEURS", "PARAMETRES", _
+        "JOURNAL_ACTIVITES")
 End Function
 
 Private Sub CreationFeuilles()
@@ -121,6 +124,10 @@ Private Function DefinitionsTables() As Variant
             "ID;CodeProduit;QuantiteDisponible;DerniereMAJ"), _
         Array("MOUVEMENTS_STOCK", "tMouvementsStock", _
             "ID;DateMouvement;TypeMouvement;CodeProduit;Quantite;StockAvant;StockApres;Origine;Reference;Observations;CodeUtilisateur"), _
+        Array("INVENTAIRES", "tInventaires", _
+            "ID;NumeroInventaire;DateInventaire;Statut;NombreLignes;NombreComptes;NombreEcarts;ValeurEcarts;Observations;SaisiPar;ValidePar;DateValidation;DateCreation;DateModification"), _
+        Array("DETAILS_INVENTAIRES", "tInventaireLignes", _
+            "ID;NumeroInventaire;CodeProduit;Designation;StockTheorique;StockCompte;Ecart;PrixAchat;ValeurEcart"), _
         Array("CAISSE", "tCaisse", _
             "ID;DateOperation;TypeOperation;Categorie;ModePaiement;Reference;Montant;Description;CodeUtilisateur"), _
         Array("DEPENSES", "tDepenses", _
