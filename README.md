@@ -1,0 +1,125 @@
+# Logiciel de Gestion Commerciale — Excel / VBA
+
+Application complète de gestion commerciale (achats, ventes, stocks, clients, fournisseurs,
+caisse, dépenses, factures, rapports) développée **exclusivement en VBA**, hors ligne,
+au format final `.xlsm`, avec devise **FCFA**.
+
+Le projet est développé **étape par étape**. Chaque étape livre des modules complets,
+cohérents entre eux et testables avant de passer à la suivante.
+
+---
+
+## Étapes du projet
+
+| # | Étape | Contenu | Statut |
+|---|-------|---------|--------|
+| 1 | Structure du classeur | Feuilles, tableaux structurés, identifiants uniques, journal, paramètres | ✅ Livrée |
+| 2 | Sécurité & connexion | `modSecurite`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | À venir |
+| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | À venir |
+| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | À venir |
+| 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
+| 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
+| 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
+| 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | À venir |
+| 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | À venir |
+
+---
+
+## Contenu de l'Étape 1 (livrée)
+
+- `src/modInstallation.bas` — crée les **17 feuilles**, les **15 tableaux structurés**
+  (ListObjects) avec leurs en-têtes exacts, les paramètres par défaut et le compte
+  administrateur par défaut. Réexécutable sans risque (idempotent).
+- `src/modUtilitaires.bas` — socle commun de tous les futurs modules :
+  - `ProchainID` : clé primaire numérique unique par table ;
+  - `GenererCode` : codes lisibles uniques (`PRD0001`, `CLI0007`, `FRS0003`…) ;
+  - `GenererNumeroDocument` : numéros de documents `VTE-2025-0001`, `ACH-2025-0001` ;
+  - `AjouterEntree` / `MettreAJourEntree` / `LigneParValeur` : lecture/écriture par
+    noms de colonnes (jamais par positions) ;
+  - `Journaliser` : journalisation des opérations sensibles ;
+  - `ValeurParam` / `DefinirParam` : paramètres de l'entreprise ;
+  - hachage de mots de passe, validations, protection de feuilles.
+
+## Architecture
+
+Voir `docs/ARCHITECTURE.md` : schéma des 15 tables (colonnes, clés, relations),
+conventions de nommage (feuilles, tables, modules, contrôles UserForm),
+et règles de gestion.
+
+---
+
+## Installation de l'Étape 1 (5 minutes)
+
+1. Ouvrir Microsoft Excel (Windows) → **Nouveau classeur vierge**.
+2. **Alt + F11** pour ouvrir l'éditeur VBA.
+3. Menu **Fichier → Importer un fichier…** : importer `src/modInstallation.bas`
+   puis `src/modUtilitaires.bas`.
+4. Dans `modInstallation`, placer le curseur dans `InstallerApplication` et appuyer
+   sur **F5**. Confirmer le message.
+5. Revenir dans Excel, **Fichier → Enregistrer sous → Classeur Excel (prenant en
+   charge les macros) (*.xlsm)**, nommé par exemple `GestionCommerciale.xlsm`.
+
+> Le classeur reste par défaut en **mode développement** (feuilles visibles et non
+> protégées) pour faciliter les étapes suivantes. En fin de projet, passer
+> `MODE_DEVELOPPEMENT = False` dans `modInstallation` : les feuilles techniques seront
+> masquées et protégées avec le mot de passe `MOT_DE_PASSE_FEUILLES`.
+
+## Tests de l'Étape 1
+
+Exécuter dans la fenêtre Exécution (**Ctrl + G** dans l'éditeur VBA) :
+
+```vba
+' 1. Les 17 feuilles existent
+Debug.Print FeuilleExiste("PRODUITS"), FeuilleExiste("JOURNAL_ACTIVITES")
+
+' 2. Les tables sont accessibles
+Debug.Print ObtenirTable("tProduits").Name, ObtenirTable("tParametres").Name
+
+' 3. Identifiant unique
+Debug.Print ProchainID("tUtilisateurs")        ' -> 2 (l'admin a l'ID 1)
+
+' 4. Génération de code unique
+Debug.Print GenererCode("PRD", "tProduits", "CodeProduit")   ' -> PRD0001
+
+' 5. Ajout + journalisation + lecture
+AjouterEntree "tProduits", Array( _
+    Array("CodeProduit", GenererCode("PRD", "tProduits", "CodeProduit")), _
+    Array("Designation", "Sac de riz 25kg"), _
+    Array("Categorie", "Alimentation"), _
+    Array("Unite", "Sac"), _
+    Array("PrixAchat", 16000), _
+    Array("PrixVente", 17500), _
+    Array("SeuilAlerte", 10))
+Debug.Print LigneParValeur("tProduits", "CodeProduit", "PRD0001").Index  ' -> 1
+Debug.Print ValeurParam("Devise")              ' -> FCFA
+Debug.Print FormaterMontant(17500)             ' -> 17 500 FCFA
+```
+
+Vérifier ensuite :
+
+- [ ] Feuille `PRODUITS` : la ligne `PRD0001` apparaît dans le tableau `tProduits`
+      avec ID=1, DateCreation/DateModification remplies, Actif=VRAI.
+- [ ] Feuille `JOURNAL_ACTIVITES` : aucune ligne encore (le journal est alimenté
+      par les futurs modules via `Journaliser`).
+- [ ] Feuille `PARAMETRES` : les 9 paramètres par défaut, dont `Devise = FCFA`.
+- [ ] Feuille `UTILISATEURS` : un seul utilisateur `admin`, rôle ADMINISTRATEUR,
+      mot de passe haché (pas de texte en clair).
+- [ ] Réexécuter `InstallerApplication` : aucun doublon ni erreur (procédure idempotente).
+
+⚠️ Le test ci-dessus insère une ligne de démonstration : supprimez-la dans `PRODUITS`
+avant la mise en production, ou conservez-la comme exemple.
+
+---
+
+## Règles appliquées dès maintenant
+
+1. **Aucune formule complexe dans les feuilles** : tout calcul sera fait en VBA.
+2. **Identifiants uniques** : `ID` numérique en première colonne de chaque table +
+   codes lisibles (`GenererCode`).
+3. **Jamais de suppression brutale** : référentiels (produits, clients, fournisseurs)
+   désactivés via `Actif` ; corrections de transactions par contrepassation (étapes 5-6).
+4. **Journalisation** : `Journaliser` est déjà branché sur `tJournal` et sera appelé
+   par toutes les opérations sensibles.
+5. **Accès aux données centralisé** : tout passe par `modUtilitaires` (noms de
+   colonnes, jamais de positions fixes) — les feuilles peuvent être masquées/protégées
+   sans casser le code.
