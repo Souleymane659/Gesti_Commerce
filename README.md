@@ -14,14 +14,17 @@ cohérents entre eux et testables avant de passer à la suivante.
 | # | Étape | Contenu | Statut |
 |---|-------|---------|--------|
 | 1 | Structure du classeur | Feuilles, tableaux structurés, identifiants uniques, journal, paramètres | ✅ Livrée |
-| 2 | Sécurité & connexion | `modSecurite`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | À venir |
-| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | À venir |
-| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | À venir |
-| 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
-| 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
-| 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
-| 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | À venir |
-| 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | À venir |
+| 2 | Sécurité & connexion | `modSecurite`, `modConnexion`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | ✅ Livrée |
+| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | ✅ Livrée |
+| 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | ✅ Livrée |
+| 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | ✅ Livrée |
+| 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | ✅ Livrée |
+| 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | ✅ Livrée |
+| 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | ✅ Livrée |
+| 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | ✅ Livrée |
+
+**Projet terminé : les 9 étapes sont livrées.** Suivre `docs/INSTALLATION_ETAPE9.md`
+pour la mise en production (checklist complète) et la procédure de restauration.
 
 ---
 
@@ -39,6 +42,128 @@ cohérents entre eux et testables avant de passer à la suivante.
   - `Journaliser` : journalisation des opérations sensibles ;
   - `ValeurParam` / `DefinirParam` : paramètres de l'entreprise ;
   - hachage de mots de passe, validations, protection de feuilles.
+
+## Contenu de l'Étape 2 (livrée)
+
+- `src/modSecurite.bas` — sessions (`EstConnecte`, `UtilisateurCourant`,
+  `RoleCourant`), connexion avec blocage après 3 échecs, permissions par rôle
+  (`VerifierPermission` : l'ADMINISTRATEUR a accès à tout, le CAISSIER aux
+  modules Ventes/Caisse/Dépenses/Clients/Stocks/Rapports), changement de mot de
+  passe, gestion des comptes (créer, désactiver, réactiver, réinitialiser).
+- `src/modConnexion.bas` — `DemarrerApplication` (point d'entrée unique),
+  `OuvrirModule` avec contrôle de permission, `Deconnecter`, `QuitterApplication`,
+  `InstallerBoutonAccueil` (bouton SE CONNECTER sur la feuille ACCUEIL).
+- `docs/INSTALLATION_ETAPE2.md` — création guidée de `frmConnexion` et
+  `frmMenuPrincipal` (contrôles nommés + code à coller), démarrage automatique
+  via `Workbook_Open`, et 9 tests de validation.
+
+## Contenu de l'Étape 3 (livrée)
+
+- `src/modProduits.bas` — création (code `PRD0001` généré, désignation unique
+  parmi les produits actifs, prix de vente ≥ prix d'achat), modification,
+  désactivation (refusée s'il reste du stock) et réactivation.
+- `src/modStocks.bas` — source de vérité du stock (`tStocks`) + historisation
+  obligatoire (`tMouvementsStock`, avec stock avant/après) : `EntrerStock`,
+  `SortirStock` (refuse toute sortie supérieure au disponible — règle 10),
+  `AjusterStock` (motif obligatoire), `RetourClientStock`, alertes de seuil et
+  de rupture (`CompterAlertes`, `CompterRuptures`, `ListerStock`).
+- `src/modConnexion.bas` (maj) — les boutons Produits et Stocks du menu
+  principal ouvrent désormais les formulaires.
+- `docs/INSTALLATION_ETAPE3.md` — création guidée de `frmProduits` (recherche,
+  liste 8 colonnes, fiche détaillée) et `frmStocks` (état du stock, mouvements
+  du produit sélectionné, 4 types de mouvements), 13 tests de validation.
+
+## Contenu de l'Étape 4 (livrée)
+
+- `src/modClients.bas` — création (`CLI0001`…), modification, désactivation
+  (refusée si dette en cours) et réactivation ; anti-doublon nom + téléphone ;
+  `DetteClient` (somme des `MontantRestant` des ventes non annulées) ;
+  `HistoriqueVentesClient` (numéro, date, total, payé, restant, statut).
+- `src/modFournisseurs.bas` — miroir fournisseurs (`FRS0001`…) :
+  `DetteFournisseur` (somme des `MontantRestant` des achats non annulés) et
+  `HistoriqueAchatsFournisseur`.
+- `src/modConnexion.bas` (maj) — les boutons Clients (admin + caissier) et
+  Fournisseurs (admin) du menu ouvrent les formulaires.
+- `docs/INSTALLATION_ETAPE4.md` — création guidée de `frmClients` et
+  `frmFournisseurs` (fiche, recherche, historique, dette), 14 tests de
+  validation dont la vérification des dettes avec une vente de test.
+
+## Contenu de l'Étape 5 (livrée)
+
+- `src/modAchats.bas` — achats multi-produits (`ACH-2025-0001`), stock
+  augmenté automatiquement via `modStocks.EntrerStock` (règle 2), paiement
+  total/partiel avec statut PAYEE/PARTIELLE/VALIDEE (règle 4), chaque paiement
+  écrit `tPaiements` + `tCaisse` (règle 8), `ReglerAchat` réutilisable par la
+  caisse (étape 7), `AnnulerAchat` par contrepassation (stock retiré, statut
+  ANNULEE — refusée si payée ou si marchandise écoulée), `BonReception`
+  imprimable sur feuille dédiée.
+- `src/modUtilitaires.bas` (maj) — `ModePaiementValide` : les 6 modes
+  normalisés (ESPECES, ORANGE_MONEY, MOOV_MONEY, WAVE, VIREMENT, CARTE).
+- `src/modConnexion.bas` (maj) — le bouton Achats (admin) ouvre `frmAchats`.
+- `docs/INSTALLATION_ETAPE5.md` — création guidée de `frmAchats` (panier avec
+  cumul des quantités, PU prérempli, historique, règlement, annulation), 12 tests.
+
+## Contenu de l'Étape 6 (livrée)
+
+- `src/modVentes.bas` — ventes multi-produits (`VTE-2025-0001`), client
+  identifié ou vente comptant, remises par ligne, stock vérifié **avant toute
+  écriture** puis déduit via `modStocks.SortirStock` (règles 1 et 10),
+  `CoutAchatUnitaire` figé au moment de la vente et `Benefice` par ligne
+  (règle 9), paiements totaux/partiels et crédits clients (règle 4) écrits dans
+  `tPaiements` + `tCaisse` en ENCAISSEMENT (règles 5 et 8), `ReglerVente`
+  réutilisable par la caisse (étape 7), `AnnulerVente` par contrepassation
+  (stock rétabli — règle 3), `Facture` imprimable, `BeneficeVente`.
+- `src/modConnexion.bas` (maj) — le bouton Ventes (admin + caissier) ouvre
+  `frmVentes`.
+- `docs/INSTALLATION_ETAPE6.md` — création guidée de `frmVentes` (panier avec
+  remise par ligne, prix de vente prérempli, historique, règlement, facture,
+  annulation), 11 tests.
+
+## Contenu de l'Étape 7 (livrée)
+
+- `src/modCaisse.bas` — `SoldeCaisse` (global ou par mode de paiement),
+  `SoldeJour`, `OuvrirCaisse` (fond de caisse), `CloturerJournee` (résumé en
+  description, Montant 0 pour ne pas fausser le solde), `EnregistrerMouvement`
+  (décaissement refusé au-delà du solde du mode), `ReglerClient` /
+  `ReglerFournisseur` (délèguent à modVentes/modAchats), `HistoriqueOperations`
+  par période et mode.
+- `src/modDepenses.bas` — `EnregistrerDepense` (catégorie obligatoire,
+  référence commune `DEP-…` dans `tDepenses` + `tCaisse`), `TotalDepenses` et
+  `ListerDepenses` par période.
+- `src/modConnexion.bas` (maj) — boutons Caisse et Dépenses (admin + caissier)
+  branchés sur les formulaires.
+- `docs/INSTALLATION_ETAPE7.md` — création guidée de `frmCaisse` et
+  `frmDepenses`, 11 tests de validation.
+
+## Contenu de l'Étape 8 (livrée)
+
+- `src/modRapports.bas` — indicateurs (`CAJour`, `CAMois`,
+  `AchatsPeriodeMontant`, `BeneficePeriode` au coût réel, `ValeurStock`,
+  `CompterActifs`, dettes totales, `NombreVentes`) ; données de rapports
+  (`VentesPeriode`, `AchatsPeriode`, `BeneficesVentes` avec ligne TOTAL,
+  `DettesClientsRapport`, `DettesFournisseursRapport`,
+  `TransactionsPeriode` fusionnée et triée) ; `GenererFeuilleRapport`
+  (feuille horodatée prête à imprimer/exporter) ; `ActualiserDashboard`
+  (14 indicateurs + graphique CA 7 jours + camembert dépenses par catégorie,
+  données techniques masquées en `AA:AE`).
+- `src/modConnexion.bas` (maj) — Tableau de bord (admin) reconstruit à
+  l'ouverture ; Rapports (admin + caissier) ouvre `frmRapports`.
+- `docs/INSTALLATION_ETAPE8.md` — création guidée de `frmRapports` (9 types,
+  filtre client/fournisseur dynamique), 12 tests.
+
+## Contenu de l'Étape 9 (livrée)
+
+- `src/modSauvegarde.bas` — `EffectuerSauvegarde` : copie horodatée du classeur
+  (`SaveCopyAs` vers `CheminSauvegarde`, dossier créé si absent, classeur ouvert
+  inchangé, `DerniereSauvegarde` mise à jour, journalisation) ; sauvegarde
+  **automatique** par `Application.OnTime` (`DemarrerSauvegardeAuto` /
+  `ProchaineSauvegardeAuto` / `ArreterSauvegardeAuto`), fréquence paramétrable
+  (`FrequenceSauvegardeMin`, 30 min par défaut), arrêt propre à la fermeture
+  pour empêcher Excel de rouvrir le classeur.
+- `docs/INSTALLATION_ETAPE9.md` — mise à jour de `ThisWorkbook`, paramètres de
+  sauvegarde, **mode production** (nettoyage des données de test, comptes réels,
+  `MODE_DEVELOPPEMENT = False`, verrouillage du projet VBA), 7 tests,
+  checklist finale de mise en service et procédure de restauration.
 
 ## Architecture
 
