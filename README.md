@@ -21,7 +21,10 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | ✅ Livrée |
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | ✅ Livrée |
 | 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | ✅ Livrée |
-| 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | À venir |
+| 9 | Finalisation | Sauvegarde automatique (`modSauvegarde`), protection, mode production | ✅ Livrée |
+
+**Projet terminé : les 9 étapes sont livrées.** Suivre `docs/INSTALLATION_ETAPE9.md`
+pour la mise en production (checklist complète) et la procédure de restauration.
 
 ---
 
@@ -147,6 +150,20 @@ cohérents entre eux et testables avant de passer à la suivante.
   l'ouverture ; Rapports (admin + caissier) ouvre `frmRapports`.
 - `docs/INSTALLATION_ETAPE8.md` — création guidée de `frmRapports` (9 types,
   filtre client/fournisseur dynamique), 12 tests.
+
+## Contenu de l'Étape 9 (livrée)
+
+- `src/modSauvegarde.bas` — `EffectuerSauvegarde` : copie horodatée du classeur
+  (`SaveCopyAs` vers `CheminSauvegarde`, dossier créé si absent, classeur ouvert
+  inchangé, `DerniereSauvegarde` mise à jour, journalisation) ; sauvegarde
+  **automatique** par `Application.OnTime` (`DemarrerSauvegardeAuto` /
+  `ProchaineSauvegardeAuto` / `ArreterSauvegardeAuto`), fréquence paramétrable
+  (`FrequenceSauvegardeMin`, 30 min par défaut), arrêt propre à la fermeture
+  pour empêcher Excel de rouvrir le classeur.
+- `docs/INSTALLATION_ETAPE9.md` — mise à jour de `ThisWorkbook`, paramètres de
+  sauvegarde, **mode production** (nettoyage des données de test, comptes réels,
+  `MODE_DEVELOPPEMENT = False`, verrouillage du projet VBA), 7 tests,
+  checklist finale de mise en service et procédure de restauration.
 
 ## Architecture
 
