@@ -392,6 +392,14 @@ Public Function QuantiteValide(ByVal valeur As Variant) As Boolean
     QuantiteValide = (CDbl(valeur) > 0)
 End Function
 
+' Mode de paiement normalise (utilise par achats, ventes, caisse, depenses)
+Public Function ModePaiementValide(ByVal modePaiement As String) As Boolean
+    Select Case UCase$(Trim$(modePaiement))
+        Case "ESPECES", "ORANGE_MONEY", "MOOV_MONEY", "WAVE", "VIREMENT", "CARTE"
+            ModePaiementValide = True
+    End Select
+End Function
+
 ' =============================================================================
 ' PRESENTATION
 ' =============================================================================
