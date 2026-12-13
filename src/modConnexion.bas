@@ -58,8 +58,10 @@ Public Sub OuvrirModule(ByVal nomModule As String)
     Select Case UCase$(nomModule)
         Case "DASHBOARD"
             MessageEtape nomModule, 8
-        Case "PRODUITS", "STOCKS"
-            MessageEtape nomModule, 3
+        Case "PRODUITS"
+            frmProduits.Show
+        Case "STOCKS"
+            frmStocks.Show
         Case "CLIENTS", "FOURNISSEURS"
             MessageEtape nomModule, 4
         Case "ACHATS"

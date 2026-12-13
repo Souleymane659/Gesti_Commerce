@@ -15,7 +15,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 |---|-------|---------|--------|
 | 1 | Structure du classeur | Feuilles, tableaux structurés, identifiants uniques, journal, paramètres | ✅ Livrée |
 | 2 | Sécurité & connexion | `modSecurite`, `modConnexion`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | ✅ Livrée |
-| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | À venir |
+| 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | ✅ Livrée |
 | 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | À venir |
 | 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
@@ -53,6 +53,22 @@ cohérents entre eux et testables avant de passer à la suivante.
 - `docs/INSTALLATION_ETAPE2.md` — création guidée de `frmConnexion` et
   `frmMenuPrincipal` (contrôles nommés + code à coller), démarrage automatique
   via `Workbook_Open`, et 9 tests de validation.
+
+## Contenu de l'Étape 3 (livrée)
+
+- `src/modProduits.bas` — création (code `PRD0001` généré, désignation unique
+  parmi les produits actifs, prix de vente ≥ prix d'achat), modification,
+  désactivation (refusée s'il reste du stock) et réactivation.
+- `src/modStocks.bas` — source de vérité du stock (`tStocks`) + historisation
+  obligatoire (`tMouvementsStock`, avec stock avant/après) : `EntrerStock`,
+  `SortirStock` (refuse toute sortie supérieure au disponible — règle 10),
+  `AjusterStock` (motif obligatoire), `RetourClientStock`, alertes de seuil et
+  de rupture (`CompterAlertes`, `CompterRuptures`, `ListerStock`).
+- `src/modConnexion.bas` (maj) — les boutons Produits et Stocks du menu
+  principal ouvrent désormais les formulaires.
+- `docs/INSTALLATION_ETAPE3.md` — création guidée de `frmProduits` (recherche,
+  liste 8 colonnes, fiche détaillée) et `frmStocks` (état du stock, mouvements
+  du produit sélectionné, 4 types de mouvements), 13 tests de validation.
 
 ## Architecture
 
