@@ -17,7 +17,7 @@ cohérents entre eux et testables avant de passer à la suivante.
 | 2 | Sécurité & connexion | `modSecurite`, `modConnexion`, `frmConnexion`, `frmMenuPrincipal`, rôles ADMINISTRATEUR / CAISSIER | ✅ Livrée |
 | 3 | Produits & Stocks | `modProduits`, `modStocks`, `frmProduits`, `frmStocks`, alertes de seuil | ✅ Livrée |
 | 4 | Clients & Fournisseurs | `modClients`, `modFournisseurs`, formulaires et historiques | ✅ Livrée |
-| 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | À venir |
+| 5 | Achats | `modAchats`, `frmAchats`, bon de réception, dettes fournisseurs | ✅ Livrée |
 | 6 | Ventes | `modVentes`, `frmVentes`, facture imprimable, crédits clients | À venir |
 | 7 | Caisse & Dépenses | `modCaisse`, `modDepenses`, encaissements / décaissements, clôture | À venir |
 | 8 | Tableau de bord & Rapports | `modRapports`, DASHBOARD, graphiques, filtres par période | À venir |
@@ -84,6 +84,21 @@ cohérents entre eux et testables avant de passer à la suivante.
 - `docs/INSTALLATION_ETAPE4.md` — création guidée de `frmClients` et
   `frmFournisseurs` (fiche, recherche, historique, dette), 14 tests de
   validation dont la vérification des dettes avec une vente de test.
+
+## Contenu de l'Étape 5 (livrée)
+
+- `src/modAchats.bas` — achats multi-produits (`ACH-2025-0001`), stock
+  augmenté automatiquement via `modStocks.EntrerStock` (règle 2), paiement
+  total/partiel avec statut PAYEE/PARTIELLE/VALIDEE (règle 4), chaque paiement
+  écrit `tPaiements` + `tCaisse` (règle 8), `ReglerAchat` réutilisable par la
+  caisse (étape 7), `AnnulerAchat` par contrepassation (stock retiré, statut
+  ANNULEE — refusée si payée ou si marchandise écoulée), `BonReception`
+  imprimable sur feuille dédiée.
+- `src/modUtilitaires.bas` (maj) — `ModePaiementValide` : les 6 modes
+  normalisés (ESPECES, ORANGE_MONEY, MOOV_MONEY, WAVE, VIREMENT, CARTE).
+- `src/modConnexion.bas` (maj) — le bouton Achats (admin) ouvre `frmAchats`.
+- `docs/INSTALLATION_ETAPE5.md` — création guidée de `frmAchats` (panier avec
+  cumul des quantités, PU prérempli, historique, règlement, annulation), 12 tests.
 
 ## Architecture
 
